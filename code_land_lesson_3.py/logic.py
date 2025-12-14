@@ -1,6 +1,9 @@
 from random import randint
 import requests
 import random
+import datetime
+import time
+from datetime import datetime, timedelta
 
 
 class Pokemon:
@@ -20,6 +23,7 @@ class Pokemon:
         # self.lvl = 1
         self.hp = random.randint(1000, 500000)
         self.power = random.randint(1000, 500000)
+        self.last_feed_time = datetime.now()
         Pokemon.pokemons[pokemon_trainer] = self
 
     # Метод для получения картинки покемона через API
@@ -52,6 +56,16 @@ class Pokemon:
     def show_img(self):
         return self.img
 
+    def feed(self, feed_interval=20, hp_increase=10):
+        current_time = datetime.now()
+        delta_time = timedelta(seconds=feed_interval)
+        if (current_time - self.last_feed_time) > delta_time:
+            self.hp += hp_increase
+            self.last_feed_time = current_time
+            return f"Здоровье покемона увеличено. Текущее здоровье: {self.hp}"
+        else:
+            return f"Следующее время кормления покемона: {current_time+delta_time}"
+
     def attack(self, enemy):
 
         if isinstance(
@@ -72,6 +86,9 @@ class Wizard(Pokemon):
     def attack(self, enemy):
         return super().attack(enemy)
 
+    def feed(self):
+        return super().feed(hp_increase=20)
+
 
 class Fighter(Pokemon):
     def attack(self, enemy):
@@ -80,6 +97,9 @@ class Fighter(Pokemon):
         result = super().attack(enemy)
         self.power -= super_power
         return result + f"\nБоец применил супер-атаку силой:{super_power} "
+
+    def feed(self):
+        return super().feed(feed_interval=10)
 
 
 if __name__ == "__main__":
